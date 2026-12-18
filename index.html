@@ -10,6 +10,23 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Nunito:wght@700;800&display=swap" rel="stylesheet">
 
+  <script>
+    // Christmas theme: on from 1 December to 6 January, going by the device's own date.
+    // To preview it: add ?xmas=1 to the address (or ?xmas=0 to hide it),
+    // and ?date=2026-12-24 to pretend it's another day.
+    (function () {
+      var q = new URLSearchParams(location.search);
+      var d = new Date();
+      var fake = /^(\d{4})-(\d{2})-(\d{2})$/.exec(q.get('date') || '');
+      if (fake) d = new Date(+fake[1], fake[2] - 1, +fake[3]);
+      window.sheepyToday = d;
+      var on = d.getMonth() === 11 || (d.getMonth() === 0 && d.getDate() <= 6);
+      if (q.get('xmas') === '1') on = true;
+      if (q.get('xmas') === '0') on = false;
+      if (on) document.documentElement.classList.add('xmas');
+    })();
+  </script>
+
   <style>
     /* CSS Variables & Reset */
     :root {
@@ -343,6 +360,131 @@
       .sheep-hero-img { width: 130px; height: 130px; }
       .grid { grid-template-columns: 1fr; }
     }
+
+    /* ===== Christmas theme =====
+       Switched on by the script in <head>, which adds class="xmas" to the page. */
+    html:not(.xmas) .xmas-only { display: none !important; }
+    .xmas .no-xmas { display: none !important; }
+
+    .xmas .cloud { display: none; }
+
+    /* Wintry sky */
+    .xmas .hero {
+      background: linear-gradient(180deg, #2C5BA8 0%, #5A93D6 55%, #9CC9F0 100%);
+    }
+
+    /* Snowy hills along the bottom of the hero */
+    .xmas .hero::before {
+      content: '';
+      position: absolute;
+      left: 0; right: 0; bottom: 0;
+      height: 30%;
+      background: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 30' preserveAspectRatio='none'><path d='M0 9C18 2 34 3 52 9S82 13 100 5V30H0Z' fill='%23DCEAF8'/><path d='M0 14C22 7 42 9 62 14S88 15 100 11V30H0Z' fill='%23FFFDF8'/></svg>") bottom / 100% 100% no-repeat;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    /* The countdown line becomes a red pill */
+    .xmas .hero p {
+      background: #D7263D;
+      box-shadow: 0 4px 0 #A11B2D;
+      font-weight: 600;
+    }
+
+    /* Falling snow: each flake is a full-height strip, so translateY(100%) is the hero's height */
+    .snow {
+      position: absolute;
+      top: 0; left: 0; right: 0; bottom: 0;
+      z-index: 1;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .flake {
+      position: absolute;
+      top: 0;
+      left: var(--x);
+      width: var(--size);
+      height: 100%;
+      animation: snowFall var(--dur) linear var(--delay) infinite;
+    }
+
+    .flake::before {
+      content: '';
+      position: absolute;
+      top: calc(var(--size) * -2);
+      left: 0;
+      width: var(--size);
+      height: var(--size);
+      border-radius: 50%;
+      background: #FFFFFF;
+      opacity: var(--alpha);
+      animation: snowSway calc(var(--dur) / 3) ease-in-out var(--delay) infinite alternate;
+    }
+
+    @keyframes snowFall {
+      from { transform: translateY(0); }
+      to { transform: translateY(100%); }
+    }
+
+    @keyframes snowSway {
+      from { transform: translateX(calc(var(--sway) * -1)); }
+      to { transform: translateX(var(--sway)); }
+    }
+
+    /* Fairy lights hanging under the header */
+    .lights {
+      position: absolute;
+      left: 0; right: 0; top: 100%;
+      height: 34px;
+      overflow: hidden;
+      pointer-events: none;
+      background: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='48' height='20'><path d='M0 2Q24 16 48 2' stroke='%23335C3A' stroke-width='2' fill='none'/></svg>") repeat-x;
+    }
+
+    .bulb {
+      position: absolute;
+      top: 9px;
+      width: 9px;
+      height: 13px;
+      margin-left: -4.5px;
+      border-radius: 50% 50% 50% 50% / 40% 40% 60% 60%;
+      background: var(--c);
+      box-shadow: 0 0 7px 2px var(--c);
+      animation: twinkle var(--t) ease-in-out var(--d) infinite;
+    }
+
+    .bulb::before {
+      content: '';
+      position: absolute;
+      top: -3px;
+      left: 2px;
+      width: 5px;
+      height: 4px;
+      border-radius: 1px;
+      background: #335C3A;
+    }
+
+    @keyframes twinkle {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+
+    /* Snow resting on top of each card */
+    .xmas .card-thumbnail::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 18px;
+      background: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='60' height='18'><path d='M0 0H60V6C56 6 55 12 51 12S46 7 41 7 36 15 31 15 27 8 22 8 16 11 12 11 6 6 0 6Z' fill='white'/></svg>") repeat-x;
+      filter: drop-shadow(0 2px 1px rgba(45, 49, 66, 0.18));
+      pointer-events: none;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .snow { display: none; }
+      .bulb { animation: none; }
+    }
   </style>
 </head>
 <body>
@@ -351,7 +493,7 @@
   <header>
     <a href="#" class="logo">
       <!-- Cuddly Sheepy face logo -->
-      <svg width="44" height="44" viewBox="0 0 100 100" aria-hidden="true">
+      <svg width="44" height="44" viewBox="0 0 100 100" overflow="visible" aria-hidden="true">
         <!-- Fluffy wool: outline layer, then fill layer on top so the bumps merge -->
         <g fill="#D8C6A8" stroke="#D8C6A8" stroke-width="6">
           <circle cx="50" cy="52" r="32"/>
@@ -390,16 +532,25 @@
         <ellipse cx="64" cy="67" rx="4.5" ry="3" fill="#FF8FA8"/>
         <!-- Little smile -->
         <path d="M45 68 Q47.5 71.5 50 68 Q52.5 71.5 55 68" stroke="#2D3142" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+        <!-- Christmas: Santa hat -->
+        <g class="xmas-only">
+          <path d="M27 24 C29 4 47 -6 65 -5 C78 -4 89 4 93 16 C86 12 79 11 73 14 C73 17 73 21 73 24 Z" fill="#E63946"/>
+          <path d="M65 -5 C78 -4 89 4 93 16 C88 9 79 4 68 3 Z" fill="#C1272F"/>
+          <rect x="22" y="20" width="56" height="12" rx="6" fill="#FFFFFF" stroke="#D8C6A8" stroke-width="2"/>
+          <circle cx="93" cy="17" r="6.5" fill="#FFFFFF" stroke="#D8C6A8" stroke-width="2"/>
+        </g>
       </svg>
       Sheepy Games
     </a>
     <a href="#games" class="nav-btn">Play Now!</a>
+    <div class="lights xmas-only" aria-hidden="true"></div>
   </header>
 
   <!-- Hero Section -->
   <section class="hero">
     <div class="cloud cloud-1"></div>
     <div class="cloud cloud-2"></div>
+    <div class="snow xmas-only" aria-hidden="true"></div>
 
     <div class="hero-container">
       <!-- Big Fluffy Sheep SVG Graphic -->
@@ -432,12 +583,25 @@
         <ellipse cx="112" cy="102" rx="4" ry="2" fill="#FF6584"/>
         <!-- Smile -->
         <path d="M 96 106 Q 100 110 104 106" stroke="#FFFFFF" stroke-width="2" fill="none" stroke-linecap="round"/>
+        <!-- Christmas: scarf and Santa hat -->
+        <g class="xmas-only">
+          <rect x="104" y="117" width="10" height="27" rx="4" fill="#2E9E5B" transform="rotate(-10 109 117)"/>
+          <rect x="103" y="128" width="12" height="3.5" fill="#E63946" transform="rotate(-10 109 117)"/>
+          <rect x="103" y="135" width="12" height="3.5" fill="#E63946" transform="rotate(-10 109 117)"/>
+          <rect x="79" y="113" width="42" height="11" rx="5.5" fill="#2E9E5B"/>
+          <rect x="90" y="113" width="4" height="11" fill="#E63946"/>
+          <rect x="106" y="113" width="4" height="11" fill="#E63946"/>
+          <path d="M83 64 C85 44 99 32 115 32 C127 33 137 41 141 53 C135 49 128 48 122 51 C120 55 118 60 117 64 Z" fill="#E63946"/>
+          <path d="M115 32 C127 33 137 41 141 53 C136 45 127 39 118 38 Z" fill="#C1272F"/>
+          <rect x="79" y="59" width="42" height="12" rx="6" fill="#FFFFFF" stroke="#E3E8EF" stroke-width="1.5"/>
+          <circle cx="141" cy="54" r="7" fill="#FFFFFF" stroke="#E3E8EF" stroke-width="1.5"/>
+        </g>
       </svg>
 
-      <h1>Baa-rilliant Games by Sheepy</h1>
-      <p>Fun games, stories & creative activities!</p>
+      <h1><span class="no-xmas">Baa-rilliant Games by Sheepy</span><span class="xmas-only" id="xmas-title">A Very Sheepy Christmas!</span></h1>
+      <p><span class="no-xmas">Fun games, stories & creative activities!</span><span class="xmas-only" id="xmas-line">🎄 Merry Christmas from Sheepy!</span></p>
       <div>
-        <a href="#games" class="cta-btn">Jump In & Play! 🚀</a>
+        <a href="#games" class="cta-btn">Jump In & Play! <span class="no-xmas">🚀</span><span class="xmas-only">🎁</span></a>
       </div>
     </div>
   </section>
@@ -639,6 +803,7 @@
   <footer>
     <p>🐑 <strong>Sheepy Games</strong> — Ad-Free & Pure Fun!</p>
     <p>&copy; 2026 Sheepy Games. Made with ❤️ for sheepy and blankie.</p>
+    <p class="xmas-only">🎄 Merry Christmas from Sheepy, Blankie, Betty and Barnacles!</p>
   </footer>
 
   <script>
@@ -664,6 +829,60 @@
           applyFilter(tag.dataset.filter);
         });
       });
+    })();
+
+    // Christmas theme: countdown text, falling snow and fairy lights
+    (function () {
+      if (!document.documentElement.classList.contains('xmas')) return;
+
+      var d = window.sheepyToday || new Date();
+      var y = d.getFullYear(), m = d.getMonth(), day = d.getDate();
+      var title = document.getElementById('xmas-title');
+      var line = document.getElementById('xmas-line');
+      if (m === 11 && day < 25) {
+        var sleeps = (Date.UTC(y, 11, 25) - Date.UTC(y, m, day)) / 86400000;
+        line.textContent = sleeps === 1
+          ? '🎅 1 more sleep till Santa comes!'
+          : '🎄 ' + sleeps + ' sleeps till Christmas!';
+      } else if (m === 11 && day === 25) {
+        title.textContent = 'Merry Christmas!';
+        line.textContent = '🎁 Love from Sheepy and friends!';
+      } else if (m === 0) {
+        title.textContent = 'Happy New Year!';
+        line.textContent = '🎉 Love from Sheepy and friends!';
+      } else {
+        line.textContent = '⛄ Happy holidays from Sheepy!';
+      }
+
+      var snow = document.querySelector('.snow');
+      for (var i = 0; i < 30; i++) {
+        var size = 3 + Math.random() * 5;
+        var dur = 15 - size + Math.random() * 4; // bigger flakes are closer, so they fall faster
+        var flake = document.createElement('span');
+        flake.className = 'flake';
+        flake.style.cssText =
+          '--x:' + (Math.random() * 100).toFixed(1) + '%;' +
+          '--size:' + size.toFixed(1) + 'px;' +
+          '--dur:' + dur.toFixed(1) + 's;' +
+          '--delay:-' + (Math.random() * dur).toFixed(1) + 's;' +
+          '--sway:' + Math.round(6 + Math.random() * 14) + 'px;' +
+          '--alpha:' + (0.6 + Math.random() * 0.4).toFixed(2);
+        snow.appendChild(flake);
+      }
+
+      var lights = document.querySelector('.lights');
+      var colours = ['#FF4B5C', '#FFD23F', '#3DDC84', '#4DA8FF'];
+      var count = Math.ceil(Math.max(screen.width, screen.height, window.innerWidth) / 48) + 1;
+      for (var j = 0; j < count; j++) {
+        var bulb = document.createElement('span');
+        bulb.className = 'bulb';
+        bulb.style.cssText =
+          'left:' + (j * 48 + 24) + 'px;' +
+          '--c:' + colours[j % colours.length] + ';' +
+          '--t:' + (1.6 + Math.random() * 1.6).toFixed(1) + 's;' +
+          '--d:-' + (Math.random() * 3).toFixed(1) + 's';
+        lights.appendChild(bulb);
+      }
     })();
   </script>
 
